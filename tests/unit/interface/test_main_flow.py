@@ -3,8 +3,10 @@
 from unittest.mock import Mock
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from st_name_ranking.interface import main as main_module
+from st_name_ranking.persistence.database import get_connection
 
 
 class SessionState(dict):
@@ -84,3 +86,19 @@ def test_main_delegates_loaded_name_flow(monkeypatch):
 
     rendered_tab.assert_called_once_with(["Anna", "Peter", "Maria"], ["Anna", "Peter"])
     assert st.session_state.tournament_filtered_count == 2
+
+
+@pytest.mark.parametrize("gender", ["All", "Male", "Female"])
+def test_deselecting_gender_sets_filter_to_all(initialized_db, gender):
+    with get_connection() as conn:
+        conn.execute("INSERT INTO names (name, gender) VALUES ('Anna', 'Female'), ('Peter', 'Male')")
+
+    app = AppTest.from_file(main_module.__file__, default_timeout=30)
+    app.session_state["gender_filter"] = gender
+    app.run()
+    assert not app.exception
+
+    app.button_group[0].unselect(gender).run()
+
+    assert not app.exception
+    assert app.session_state["gender_filter"] == "All"

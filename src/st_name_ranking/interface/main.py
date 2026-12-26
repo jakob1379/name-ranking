@@ -223,6 +223,7 @@ def render_sidebar_filter_controls() -> None:
         default=st.session_state.gender_filter,
         help=("Select which gender of names to compare. Click or use left/right arrow keys to navigate."),
     )
+    gender_option = gender_option or "All"
 
     if gender_option != st.session_state.gender_filter:
         st.session_state.gender_filter = gender_option
