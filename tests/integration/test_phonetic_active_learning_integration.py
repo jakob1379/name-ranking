@@ -375,13 +375,14 @@ class TestThompsonSampling:
             [None] * len(names),
         )
 
-        # Sample multiple times and check that different pairs are selected
+        # Vote after each draw, as the app does, and check that different pairs are selected
         # (Thompson sampling should explore)
         selected_pairs = set()
         for _ in range(50):
             idx_a, idx_b, name_a, name_b = model.select_pair(features, names)
             pair = tuple(sorted([name_a, name_b]))
             selected_pairs.add(pair)
+            model.update(features[idx_a], features[idx_b], -1)
 
         # With high uncertainty, should see variety in selected pairs
         assert len(selected_pairs) >= 2, (

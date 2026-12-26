@@ -302,9 +302,10 @@ def extract_linguistic_features(name: str) -> dict[str, float]:
     """Extract linguistic features: length, syllables, vowel ratio, etc."""
     name_lower = name.lower()
 
+    scaled_length = min(len(name) / 20.0, 1.0)
     features = {
-        "name_length": len(name),
-        "name_length_squared": len(name) ** 2,
+        "name_length": scaled_length,
+        "length_squared": scaled_length**2,
     }
 
     # Syllable count (approximate for Danish)
