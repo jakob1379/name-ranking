@@ -97,6 +97,27 @@ Active version: 20250224_120000
 Other `db` commands: `stats`, `model status`, `model reset`, `origins classify`
 and `import`.
 
+## Tests
+
+By default, pytest stops at the first failure and skips the integration, browser
+and performance tests. To run the unit and integration tests to the end:
+
+```bash
+$ uv run pytest -o addopts= --run-integration
+```
+
+To try something in Python without touching your own `data/names.db`, switch to
+a scratch database first:
+
+```python
+from st_name_ranking.persistence import database
+
+database.set_db_path("scratch.db")
+database.init_database()
+```
+
+Tests get the same from the `initialized_db` fixture.
+
 ## Learn more
 
 - [Tutorial](docs/tutorial.md): a complete walkthrough
